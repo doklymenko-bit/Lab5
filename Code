@@ -1,0 +1,129 @@
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+#include <sstream>
+#include <string>
+#include <cstdlib>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+using namespace std;
+
+// Введення числа з перевіркою типу та меж.
+template <typename T>
+T readNumber(const string& prompt, T minValue, T maxValue);
+void task1(); // Геометрична область, варіант 35
+void task2(); // Скінченна сума, варіант 19
+void task3(); // Нескінченний ряд, варіант 34
+
+int main() {
+#ifdef _WIN32
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+    int menu;
+    do {
+        cout << "\n1 - Геометрична область (35)\n"
+             << "2 - Обчислення суми (19)\n"
+             << "3 - Дослідження ряду (34)\n"
+             << "-1 - Вихід\n";
+        menu = readNumber<int>("Ваш вибір: ", -1, 3);
+        switch (menu) {
+            case 1: task1(); break;
+            case 2: task2(); break;
+            case 3: task3(); break;
+            case -1: cout << "Завершення програми.\n"; break;
+            default: cout << "Невірний номер завдання.\n";
+        }
+    } while (menu != -1); // Повторення меню
+    return 0;
+}
+
+template <typename T>
+T readNumber(const string& prompt, T minValue, T maxValue) {
+    string line;
+    T value;
+    char extra;
+    while (true) {
+        cout << prompt;
+        if (!getline(cin, line)) exit(0);
+        istringstream input(line);
+        if (input >> value && !(input >> extra) &&
+            isfinite(static_cast<long double>(value)) &&
+            value >= minValue && value <= maxValue)
+            return value;
+        cout << "Помилка. Введіть число від " << minValue
+             << " до " << maxValue << ".\n";
+    }
+}
+
+void task1() {
+    cout << "\nЗавдання 1. Варіант 35\n";
+    double r = readNumber<double>("r = ", 0.000001, 100);
+    int n = readNumber<int>("Кількість точок n = ", 1, 10000);
+    double h = r / sqrt(2.0); // Координата центра кола; h = r / √2
+    int count = 0;
+    for (int i = 1; i <= n; ++i) {
+        cout << "Точка " << i << ":\n";
+        double x = readNumber<double>("x = ", -100, 100);
+        double y = readNumber<double>("y = ", -100, 100);
+        // Жовтий сегмент кола ліворуч від осі Oy.
+        double dx = x - h, dy = y - h;
+        bool segment = x <= 0 &&
+            dx * dx + dy * dy <= r * r * (1 + 1e-12);
+        // Жовтий трикутник у третій координатній чверті.
+        bool triangle = x <= 0 && y <= 0 && y >= x && x + y >= -2 * h;
+        if (segment || triangle) {
+            ++count;
+            cout << "Точка належить області.\n";
+        } else {
+            cout << "Точка не належить області.\n";
+        }
+    }
+    cout << "Кількість точок в області: " << count << '\n';
+}
+
+void task2() {
+    cout << "\nЗавдання 2. Варіант 19\n";
+    long double x = readNumber<long double>("x = ", -10, 10);
+    int n = readNumber<int>("n = ", 1, 10000);
+    const long double pi = acos(-1.0L);
+    long double t = x - pi / 2;
+    long double u = t, sum = 0;
+    cout << fixed << setprecision(15);
+    // k починається з 0, тому четвертий елемент має k = 3.
+    for (int k = 0; k <= n; ++k) {
+        sum += u;
+        if ((k + 1) % 4 == 0)
+            cout << "u[" << k << "] = " << u << '\n';
+        if (k < n)
+            u *= -t * t / ((2.0L*k + 2)*(2.0L*k + 3));
+    }
+    cout << "Сума S = " << sum << '\n';
+    cout << defaultfloat << setprecision(6);
+}
+
+void task3() {
+    cout << "\nЗавдання 3. Варіант 34\n";
+    long double x = readNumber<long double>("x = ", -100, 100);
+    const long double e = 1e-10L, g = 1e5L;
+    long double u = 1, sum = 0; // Перший член ряду при n = 0
+    int n = 0;
+    cout << fixed << setprecision(15);
+    // Цикл з передумовою: обчислюємо члени до порога.
+    while (fabs(u) >= e && fabs(u) <= g) {
+        sum += u;
+        cout << "n = " << n << "; u = " << u
+             << "; S = " << sum << '\n';
+        u *= x*x*x / ((2.0L*n + 2)*(2.0L*n + 3));
+        ++n;
+    }
+    cout << "Перший неврахований член u[" << n << "] = " << u << '\n';
+    cout << "Часткова сума S = " << sum << '\n';
+    if (fabs(u) < e)
+        cout << "Досягнуто порога точності e.\n";
+    else
+        cout << "Перевищено поріг g; це не доказ розбіжності.\n";
+    cout << "За ознакою Даламбера ряд збіжний для всіх дійсних x.\n";
+    cout << defaultfloat << setprecision(6);
+}
